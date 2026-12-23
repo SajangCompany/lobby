@@ -329,9 +329,9 @@ header{gap:10px}
 #sd-pop .speech{min-width:0}
 }
 
-#boss-duck.chasing{position:fixed;z-index:9900;margin:0;width:104px;height:104px;transition:left .48s ease-in-out,top .48s ease-in-out,opacity .3s;touch-action:manipulation}
+#boss-duck.chasing{position:absolute;z-index:9900;margin:0;width:104px;height:104px;transition:left .48s ease-in-out,top .48s ease-in-out,opacity .3s;touch-action:manipulation}
 #boss-duck.chasing img{max-width:100%;max-height:100%}
-#boss-speech{position:fixed;z-index:9901;background:#fff9ef;color:#171717;border:2px solid #a34c4c;border-radius:14px;padding:12px 16px;font-size:17px;font-weight:700;line-height:1.45;max-width:min(230px,calc(100vw - 32px));box-shadow:0 5px 24px #0008;pointer-events:none;box-sizing:border-box}
+#boss-speech{position:absolute;z-index:9901;background:#fff9ef;color:#171717;border:2px solid #a34c4c;border-radius:14px;padding:12px 16px;font-size:17px;font-weight:700;line-height:1.45;max-width:min(230px,calc(100vw - 32px));box-shadow:0 5px 24px #0008;pointer-events:none;box-sizing:border-box}
 #boss-speech small{display:block;color:#963e43;font-size:11px;letter-spacing:2px;margin-bottom:4px}
 #boss-reward{position:fixed;inset:0;margin:auto;width:min(340px,calc(100vw - 32px));max-height:85vh;overflow:auto;background:#18181a;color:#eee;border:1px solid #777;padding:24px;text-align:center;box-sizing:border-box}
 #boss-reward::backdrop{background:#0009}
@@ -359,7 +359,7 @@ header{gap:10px}
 #boss-speech[hidden]{display:none!important}
 #boss-duck.poof-out{animation:duckVanish .5s ease-in forwards}
 @keyframes duckVanish{40%{transform:scale(1.15)}100%{transform:scale(.05);opacity:0}}
-.duck-poof{position:fixed;z-index:9999;pointer-events:none}
+.duck-poof{position:absolute;z-index:9999;pointer-events:none}
 .duck-poof i{position:absolute;width:18px;height:18px;border-radius:50%;background:#fff9ef;animation:poofParticle .6s ease-out forwards}
 .duck-poof i:nth-child(2n){width:9px;height:9px;border-radius:2px;background:#f7d88c}
 @keyframes poofParticle{from{transform:translate(-50%,-50%) scale(.4)}to{transform:translate(var(--dx),var(--dy)) scale(1.3);opacity:0}}
@@ -372,7 +372,7 @@ header{gap:10px}
 .toast{box-sizing:border-box;width:min(520px,calc(100% - 24px));padding:16px 44px 18px 17px;background:#25272c;color:#fff;border:1px solid #777;border-left:4px solid #b9a48c;border-radius:12px;box-shadow:0 12px 35px #000b;font-size:17px;line-height:1.55;pointer-events:none;overflow:hidden}
 .toast.show{pointer-events:auto}.toast small{display:block;color:#e1c9aa;font-size:11px;letter-spacing:1.5px;margin-bottom:5px}.toast-message{font-weight:650}.toast button{position:absolute;right:9px;top:8px;width:32px;height:32px;border:0;background:transparent;color:white;font-size:24px;cursor:pointer}.toast-progress{position:absolute;bottom:0;left:0;height:3px;background:#d1b99a;width:100%;transform-origin:left;animation:toastCountdown 5.5s linear forwards}@keyframes toastCountdown{to{transform:scaleX(0)}}
 #seal.on{animation:sealImpact .35s ease-out both}#seal.giant{width:min(88%,440px);height:78%;right:6%;top:5%;z-index:2}#approval-msg,#approve{position:relative;z-index:3}#approval-msg{background:#e8e4d8e8;padding:5px 0}.stamp-shake{animation:stampShake .35s ease-out}@keyframes sealImpact{from{opacity:0;transform:rotate(-12deg) scale(1.7)}to{opacity:.92;transform:rotate(-12deg) scale(1)}}@keyframes stampShake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}@media(prefers-reduced-motion:reduce){#seal.on,.stamp-shake,.toast-progress{animation:none}}
-</style></head>
+</style><style id="v18-approval">#seal{z-index:5;pointer-events:none}#seal.giant{z-index:5}#seal img{display:block;width:100%;height:100%;object-fit:contain}#seal:not(.on){display:none}.approval.approved #seal{position:relative;inset:auto;margin:8px auto;display:block;width: min(160px,65%);height:145px}.approval.approved #seal.giant{width:92%;height:clamp(150px,42vw,260px)}.approval.approved #approval-msg{position:relative;z-index:1;min-height:24px;margin:8px 0;background:transparent}.approval.approved{display:flex;flex-direction:column;align-items:stretch}.approval.approved #seal{order:1}.approval.approved #approval-msg{order:2}.approval.approved #approve{order:3;align-self:flex-start}.approval.approved #approval-msg:empty{visibility:hidden}#approve:disabled{cursor:wait;opacity:.65}</style></head>
 <body>
 <div class="progress" id="progress"></div>
 <header>
@@ -475,7 +475,7 @@ header{gap:10px}
 <span class="redact" style="width:72%"></span>
 <span class="redact" style="width:54%"></span>
 <p id="approval-msg">결재권자: 미정. 반려 사유는 공개되지 않습니다.</p>
-<div id="seal"><img alt="보스 승인 인장" src="https://raw.githubusercontent.com/SajangCompany/sajang-company-assets/main/%EB%B3%B4%EC%8A%A4%20%EC%A0%84%EC%9A%A9%20%EC%9D%B8%EC%9E%A5.png" style="width:100%;height:100%;object-fit:contain"/></div>
+<div id="seal"></div>
 <button id="approve">결재 요청</button>
 </div>
 </section>
@@ -653,16 +653,25 @@ const APPROVERS=[
  ["사슴","사슴 서명.png","결재가 완료되었습니다."]
 ];
 let a=0;
-$("#approve").addEventListener("click",()=>{
+const approvalWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+$("#approve").addEventListener("click",async()=>{
  const seal=$("#seal"),doc=seal.closest(".approval"),btn=$("#approve"),msg=$("#approval-msg");
- if(a===3){a=0;seal.classList.remove("on","giant");msg.textContent="결재권자: 미정. 반려 사유는 공개되지 않습니다.";btn.textContent="결재 요청";return;}
+ if(btn.disabled)return;
+ if(a===3){a=0;seal.classList.remove("on","giant");seal.replaceChildren();doc.classList.remove("stamp-shake","approved");msg.textContent="결재권자: 미정. 반려 사유는 공개되지 않습니다.";btn.textContent="결재 요청";return;}
  a++;
  if(a<3){msg.textContent=a===1?"결재 반려. 재요청 가능합니다.":"결재 대기 중. 다시 요청하십시오.";btn.textContent="재결재 요청";return;}
+ btn.disabled=true;seal.classList.remove("on","giant");seal.replaceChildren();msg.textContent="결재 처리 중…";
  const [name,file,line]=APPROVERS[Math.floor(Math.random()*APPROVERS.length)];
- const img=seal.querySelector("img");img.src="https://raw.githubusercontent.com/SajangCompany/sajang-company-assets/main/"+encodeURIComponent(file);img.alt=name+" 결재 서명";
- msg.textContent=name+" : "+line;seal.classList.toggle("giant",name==="나무꾼");seal.classList.add("on");
+ const img=new Image();img.alt=name+" 결재 서명";
+ try{
+ await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("timeout")),12000);img.onload=()=>{clearTimeout(timer);resolve()};img.onerror=()=>{clearTimeout(timer);reject(new Error("image"))};img.src="https://raw.githubusercontent.com/SajangCompany/sajang-company-assets/main/"+encodeURIComponent(file)});
+ if(img.decode)await img.decode();
+ seal.replaceChildren(img);doc.classList.add("approved");seal.classList.toggle("giant",name==="나무꾼");msg.textContent="";
+ void seal.offsetWidth;seal.classList.add("on");
  if(name==="나무꾼"){doc.classList.remove("stamp-shake");void doc.offsetWidth;doc.classList.add("stamp-shake");}
- btn.textContent="새 결재 요청";discover("끈질긴 사원");
+ await approvalWait(500);msg.textContent=name+" : "+line;btn.textContent="새 결재 요청";discover("끈질긴 사원");
+ }catch(e){a=2;seal.replaceChildren();seal.classList.remove("on","giant");doc.classList.remove("approved");msg.textContent="인장 이미지를 불러오지 못했습니다. 다시 요청하십시오.";btn.textContent="재결재 요청";}
+ finally{btn.disabled=false;}
 });
 
 /* SD 팝업: 카드 클릭 시에만, 자동 등장은 스크롤 후 1회 */
@@ -739,7 +748,9 @@ let duckN=0,duckBusy=false,duckAp=false,duckMoving=false,duckFinished=false,duck
 const duck=$("#boss-duck"),duckDialog=$("#duck-dialog");
 const home=document.createElement("span");home.style.display="none";duck.before(home);const away=$("#boss-away");
 const speech=document.createElement("div");speech.id="boss-speech";speech.hidden=true;document.body.append(speech);
-let speechTimer, warningTimers=[];
+let speechTimer, warningTimers=[], chaseTimer;
+function stopChaseTimer(){clearTimeout(chaseTimer)}
+function startChaseTimer(){stopChaseTimer();if(duckFinished||duckN<1||duckN>=7||duckBusy)return;chaseTimer=setTimeout(()=>{duckFinished=true;duckN=0;vanishDuck("나 잡을 시간에 일이나 해!")},5000)}
 function hideSpeech(){clearTimeout(speechTimer);speech.hidden=true}
 function bossSpeech(line,center=false){
  hideSpeech();speech.replaceChildren();
@@ -747,7 +758,7 @@ function bossSpeech(line,center=false){
  const w=document.documentElement.clientWidth,h=innerHeight,r=duck.getBoundingClientRect(),bw=speech.offsetWidth,bh=speech.offsetHeight;
  let x=center?(w-bw)/2:(r.left>w/2?r.left-bw-10:r.right+10),y=center?(h-bh)/2:r.top+(r.height-bh)/2;
  if(!center&&(x<8||x+bw>w-8)){x=r.left+(r.width-bw)/2;y=r.top-bh-10;if(y<8)y=r.bottom+10}
- speech.style.left=Math.max(8,Math.min(w-bw-8,x))+"px";speech.style.top=Math.max(8,Math.min(h-bh-8,y))+"px";
+ speech.style.left=Math.max(8,Math.min(w-bw-8,x))+"px";speech.style.top=(scrollY+Math.max(8,Math.min(h-bh-8,y)))+"px";
  speechTimer=setTimeout(hideSpeech,2500);
 }
 function moveDuck(line){
@@ -756,15 +767,15 @@ function moveDuck(line){
  if(!duck.classList.contains("chasing")){
  away.classList.add("on");
  document.body.append(duck);duck.classList.add("chasing");
- duck.style.left=Math.max(8,Math.min(w-112,r.left))+"px";duck.style.top=Math.max(8,Math.min(h-112,r.top))+"px";duck.getBoundingClientRect();
+ duck.style.left=Math.max(8,Math.min(w-112,r.left))+"px";duck.style.top=(scrollY+Math.max(8,Math.min(h-112,r.top)))+"px";duck.getBoundingClientRect();
  }
  const left=duckN%2?Math.max(8,w-116):12;
- const top=Math.max(8,Math.min(h-112,h*(duckN%2?.48:.64)));
+ const top=scrollY+Math.max(8,Math.min(h-112,h*(duckN%2?.48:.64)));
  requestAnimationFrame(()=>{duck.style.left=left+"px";duck.style.top=top+"px"});
- setTimeout(()=>{duckMoving=false;bossSpeech(line)},520);
+ setTimeout(()=>{duckMoving=false;if(!duckFinished){bossSpeech(line);startChaseTimer()}},520);
 }
 function returnDuck(){
- hideSpeech();home.after(duck);away.classList.remove("on");duck.classList.remove("chasing");duck.style.removeProperty("left");duck.style.removeProperty("top");duckMoving=false;
+ stopChaseTimer();hideSpeech();home.after(duck);away.classList.remove("on");duck.classList.remove("chasing");duck.style.removeProperty("left");duck.style.removeProperty("top");duckMoving=false;
 }
 function rewardDuck(){
  discover("보스가 기억하는 방문자");
@@ -772,23 +783,23 @@ function rewardDuck(){
  d.innerHTML='<small>CONFIDENTIAL / SC-BOSS-005</small><h2>특별 인사 기록</h2><p>해당 방문자의 끈질김을 인정함.<br>단, 업무 능력과는 무관함.</p><div class="seal">요주의 인물<br><small style="font-size:12px">BOSS APPROVED</small></div><p>본 기록은 사옥 출입 권한을 부여하지 않습니다.</p><button>기록 확인</button>';
  document.body.append(d);d.querySelector("button").onclick=()=>d.close();d.addEventListener("close",()=>{d.remove();returnDuck()});d.showModal();
 }
-function vanishDuck(){
- const r=duck.getBoundingClientRect();bossSpeech("도장까지 줬잖아!",true);
- const fx=document.createElement("div");fx.className="duck-poof";fx.style.left=(r.left+r.width/2)+"px";fx.style.top=(r.top+r.height/2)+"px";
+function vanishDuck(line="도장까지 줬잖아!"){
+ stopChaseTimer();const r=duck.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)bossSpeech(line);else hideSpeech();
+ const fx=document.createElement("div");fx.className="duck-poof";fx.style.left=(r.left+r.width/2)+"px";fx.style.top=(scrollY+r.top+r.height/2)+"px";
  for(let i=0;i<9;i++){const p=document.createElement("i");p.style.setProperty("--dx",Math.cos(i*2*Math.PI/9)*55+"px");p.style.setProperty("--dy",Math.sin(i*2*Math.PI/9)*55+"px");fx.append(p)}
  document.body.append(fx);duck.classList.add("poof-out");setTimeout(()=>{duck.style.visibility="hidden";duck.disabled=true;away.classList.add("on");fx.remove()},650);
 }
 duck.addEventListener("click",e=>{
  if(!e.isTrusted)return;
  if(duckBusy||duckMoving||duckFinished)return;
- duckN++;discover("호기심이 많은 친구");
+ stopChaseTimer();duckN++;discover("호기심이 많은 친구");
  if(duckN===8){duckFinished=true;vanishDuck();return}
  const line=["왜?","너 일 안 해?","아, 그만 좀 눌러!","나 진짜 화낸다!","하지 말랬지!","……너 이름이 뭐야?","그래. 네가 이겼다."][duckN-1];
  if(duckN===7){duckMoving=true;bossSpeech(line);setTimeout(()=>{hideSpeech();rewardDuck()},700);return}
  if(duckN===5){discover("보스 호출");duckWarnPending=true;bossSpeech(line);warningBurst();return}
  moveDuck(line);
 });
-addEventListener("resize",()=>{hideSpeech();if(duck.classList.contains("chasing")){duck.style.left=Math.max(8,Math.min(document.documentElement.clientWidth-112,parseFloat(duck.style.left)||8))+"px";duck.style.top=Math.max(8,Math.min(innerHeight-112,parseFloat(duck.style.top)||8))+"px"}});
+addEventListener("resize",()=>{hideSpeech();if(duck.classList.contains("chasing")){duck.style.left=Math.max(8,Math.min(document.documentElement.clientWidth-112,parseFloat(duck.style.left)||8))+"px";duck.style.top=Math.max(8,Math.min(document.documentElement.scrollHeight-112,parseFloat(duck.style.top)||8))+"px"}});
 function warningBurst(){
  if(duckBusy)return;duckBusy=true;
  const lines=["그만 눌러!","누르지 말라고!","또 누르는 거야?","그만!","내 말 안 들려?","손 떼!","이제 그만 눌러!","경고했잖아!"];
@@ -802,7 +813,7 @@ function warningBurst(){
  },i*85));
  warningTimers.push(setTimeout(()=>{if(!duckDialog.open)duckDialog.showModal()},2200));
 }
-function clearWarnings(){warningTimers.forEach(clearTimeout);warningTimers=[];$$(".fake-warning").forEach(w=>w.remove());duckBusy=false;duckAp=true;if(duckWarnPending){duckWarnPending=false;hideSpeech()}}
+function clearWarnings(){warningTimers.forEach(clearTimeout);warningTimers=[];$$(".fake-warning").forEach(w=>w.remove());duckBusy=false;duckAp=true;if(duckWarnPending){duckWarnPending=false;hideSpeech();startChaseTimer()}}
 $("#sorry").addEventListener("click",()=>duckDialog.close());
 duckDialog.addEventListener("close",clearWarnings);
 
