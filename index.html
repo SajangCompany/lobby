@@ -864,51 +864,42 @@ const whisper=document.createElement("div");whisper.id="nm-whisper";document.bod
 const lines={1:"그때 그래선 안 됐어.",2:"아무것도 기억이 나질 않아...",3:"이상하네. 처음 보는 곳인데.",4:"잊는 것이 꼭 축복은 아니란다."};document.querySelectorAll(".person-name").forEach(el=>el.addEventListener("click",()=>{const i=el.closest(".person").dataset.personIndex;if(lines[i])say(lines[i])}));
 document.querySelector('[data-locked="4F"]')?.addEventListener("click",()=>say("남겨진 사람은 어디로 가야 하지."));
 let bottom=false;addEventListener("scroll",()=>{if(night()&&!bottom&&scrollY+innerHeight>=document.documentElement.scrollHeight-40){bottom=true;say("이번에는 잊지 말아줘...")}},{passive:true});
-function close(){memory(-1);active=false;token++;cancelAnimationFrame(raf);layer.classList.remove("on");document.body.style.overflow=oldOverflow;mode="";text.className="";text.style.clipPath="";text.style.opacity=1;ctx.clearRect(0,0,canvas.width,canvas.height)}
+function close(){memory(-1);active=false;token++;advance?.();document.getElementById("nm-hint")?.remove();cancelAnimationFrame(raf);layer.classList.remove("on");document.body.style.overflow=oldOverflow;mode="";text.className="";text.style.clipPath="";text.style.opacity=1;ctx.clearRect(0,0,canvas.width,canvas.height)}
 layer.querySelector("button").onclick=close;addEventListener("keydown",e=>{if(active&&e.key==="Escape")close()});
-function fx(t){if(!active)return;const w=layer.clientWidth,h=layer.clientHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.clearRect(0,0,w,h);const elapsed=(t-start)/1000;
-if(mode==="fire"||mode==="blaze"){const q=Math.min(1,elapsed/13),r=text.getBoundingClientRect(),full=mode==="blaze",left=full?0:r.left,right=full?w:r.right,base=full?h*.91:r.bottom-r.height*q;
-if(!full){let pts=[];for(let i=0;i<=24;i++){let x=i/24*100,y=Math.max(0,100-q*110+4*Math.sin(i*1.7+t*.005));pts.push(`${x}% ${y}%`)}text.style.clipPath=`polygon(0 0,100% 0,${pts.reverse().join(",")})`}
-ctx.globalCompositeOperation="lighter";
-for(let i=0;i<75;i++){let u=i/74,x=left+(right-left)*u,phase=t*.004+i*2.39,amp=(full? h*.54:Math.min(180,h*.28))*(.3+.7*Math.pow(Math.sin(phase)*.5+.5,2)),y=base+Math.sin(i*.8+t*.004)*12,dx=Math.sin(phase*.8)*35;let g=ctx.createLinearGradient(x,y,x+dx,y-amp);g.addColorStop(0,"rgba(255,225,130,.72)");g.addColorStop(.18,"rgba(255,142,24,.48)");g.addColorStop(.55,"rgba(225,48,4,.23)");g.addColorStop(1,"rgba(100,12,0,0)");ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-13,y+8);ctx.bezierCurveTo(x-24,y-amp*.4,x+dx+25,y-amp*.65,x+dx,y-amp);ctx.bezierCurveTo(x+dx-12,y-amp*.6,x+24,y-amp*.2,x+13,y+8);ctx.fill()}
-for(let i=0;i<95;i++){let age=((t*.00045+i*.137)%1),x=left+(right-left)*((i*.618)%1)+Math.sin(age*7+i)*35,y=base-age*(full?h*.8:220);ctx.fillStyle=`rgba(255,${100+i%130},35,${(1-age)*.8})`;ctx.fillRect(x,y,1+i%3,2+i%5)}ctx.globalCompositeOperation="source-over";}
-if(mode==="ash"||mode==="rain"){for(let i=0;i<75;i++){let x=(i*83.7+t*.025)%w,y=(i*53.2+t*(mode==="rain"?.24:.035))%h;ctx.strokeStyle=mode==="rain"?"#74828b44":"#a99a7844";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-2,y+(mode==="rain"?19:3));ctx.stroke()}}
+
+let advance=null;
+function pause(ms){return new Promise(resolve=>{let timer=setTimeout(done,ms);function done(){clearTimeout(timer);if(advance===done)advance=null;resolve()}advance=done})}
+layer.addEventListener("click",e=>{if(active&&!e.target.closest("button"))advance?.()});
+addEventListener("keydown",e=>{if(active&&(e.key===" "||e.key==="Enter")&&!e.target.closest("button")){e.preventDefault();advance?.()}});
+function fx(t){if(!active)return;const w=layer.clientWidth,h=layer.clientHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.clearRect(0,0,w,h);
+if(mode==="fire"){const q=Math.min(1,(t-start)/6500),r=text.getBoundingClientRect();let pts=[];for(let i=0;i<=32;i++){let y=Math.max(0,100-q*108+3*Math.sin(i*1.9));pts.push(`${i/32*100}% ${y}%`)}text.style.clipPath=`polygon(0 0,100% 0,${pts.reverse().join(",")})`;const y=r.bottom-r.height*q;let g=ctx.createLinearGradient(0,y-14,0,y+10);g.addColorStop(0,"transparent");g.addColorStop(.5,"rgba(115,48,19,.32)");g.addColorStop(1,"transparent");ctx.fillStyle=g;ctx.fillRect(r.left,y-14,r.width,24);}
+if(mode==="ash"||mode==="fire"||mode==="rain"){for(let i=0;i<45;i++){let x=(i*83.7+Math.sin(t*.0003+i)*25+w)%w,y=(i*53.2+t*(mode==="rain"?.17:-.022)+h*100)%h;ctx.strokeStyle=mode==="rain"?"#74828b35":"#a99a7830";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-2,y+(mode==="rain"?16:2));ctx.stroke()}}
 raf=requestAnimationFrame(fx)}
 async function play(){if(active||seen)return;seen=true;active=true;const k=++token;oldOverflow=document.body.style.overflow;document.body.style.overflow="hidden";layer.classList.add("on");mode="";start=performance.now();raf=requestAnimationFrame(fx);
-async function line(t,ms=3500,paper=false){if(k!==token)return false;
-if(t.includes("아름이니"))memory(2,.25);
-if(paper)memory(-1);
-if(t.includes("마을에서 역적"))memory(6,.38);
-if(t.includes("관군이"))memory(6,.42);
-if(t.includes("아이들은"))memory(4,.38);
-if(t.includes("산으로 가거라"))memory(4,.48);
-if(t==="이장님?")memory(5,.36);
-if(t.includes("오늘은 내가 술래"))memory(4,.23);
-if(t.includes("그만 돌아오너라"))memory(7,.32);
-if(t.includes("빗장을 걸지"))memory(3,.4);
-if(t.includes("문이 닫혀"))memory(3,.32);
-if(t.includes("꽃 보러"))memory(7,.26);
-if(!t)memory(-1);
-text.style.opacity=0;await wait(500);if(k!==token)return false;text.className=paper?"paper":"";text.style.clipPath="";text.textContent=t;text.style.opacity=1;await wait(ms);return k===token}
-const first=[["……아름이니?",4500],["내 네 이름을 아름이라고 불렀다.",5000],["아름\n\n아름답다.\n\n一. 여리고 고운 사람.\n二. 두 팔을 둥글게 모아 이루는 둘레.\n三. 앎. 아는 만큼 보이는 것.\n四. 사사로운 것. 저마다 다른 아름다움.",12000,true]];
-for(const a of first)if(!await line(...a))return;
-if(!await line("五.\\n\\n나.\\n\\n혹은 개인.",6500))return;
-for(const a of [["아름답다. 나답다.",4500],["나다울 때 아름답다.",4500],["아름. 나.",4500]])if(!await line(...a))return;
-memory(2,.28);
-if(!await line("내가 너를 아름이라 불렀으니.",4500))return;
-if(!await line("너는 너로 살아가거라.",5500))return;
-memory(-1);text.className="paper burnpaper";text.textContent="아름.";mode="fire";start=performance.now();await wait(13000);if(k!==token)return;text.style.opacity=0;mode="ash";await wait(3000);if(k!==token)return;
-memory(1,.40);await wait(2400);if(k!==token)return;memory(0,.32);
-text.className="village";text.style.clipPath="";text.style.opacity=1;text.innerHTML="";
-const voices=[["이장","범아, 오늘도 왔느냐? 곡식 좀 가져가거라."],["약초꾼","또 맨발이니? 이리 와. 아프면 아프다고 하렴."],["대장장이","내일 오너라. 네게 만들어 줄 것이 있으니."],["사내아이","내일도 오는 거지? 이번엔 내가 술래 할게."]];
-for(let i=0;i<voices.length;i++){if(k!==token)return;let v=document.createElement("div");v.className="voice v"+i;v.textContent=voices[i].join("\n");text.append(v);await wait(4200)}
-if(k!==token)return;let center=document.createElement("div");center.className="vcenter";center.textContent="응! 내일도 올게!\n나 기다려야 해!";text.append(center);await wait(6500);if(k!==token)return;
-text.style.opacity=0;await wait(1200);if(k!==token)return;mode="blaze";start=performance.now();
-for(const a of [["마을에서 역적이 나왔다더군.",4000],["관군이 오고 있답니다.",3500],["아이들은 무슨 죄가 있단 말이오.",4000],["범아, 산으로 가거라!",3500],["너 내일도 오는 거지?",4500],["……약속했잖아.",5000]])if(!await line(...a))return;
-mode="ash";
-for(const a of [["이장님?",4000],["나 왔어. 오늘은 안 늦었는데.",4500],["아저씨, 나 이제 맨발로 안 다녀.",4500],["만들어 준다는 거…… 아직 못 받았어.",4500],["얘들아. 나 왔다니까?",5000],["오늘은 내가 술래 할게.",5000],["그러니까 이제 나와.",6500],["……나 이제 안 찾을게. 그냥 나와 주면 안 돼?",6500]])if(!await line(...a))return;mode="rain";
-for(const a of [["산신령\n범아. 아가야, 그만 돌아오너라.",5000],["범\n조금만 더 기다리면 안 돼? 내가 내일 온다고 했단 말이야.",5000],["산신령\n어찌하여 너는 그리도 인간을 믿느냐.",5000],["범\n산신령도 아직 문 안 닫았잖아.",5000],["산신령\n……아가야. 돌아오너라.",5000],["봄이 오면 말이야.",4500],["산신령\n빗장을 걸지 못했다.",6000],["범\n문이 닫혀 있으면 그냥 갈까 봐.",6500],["이번에는 꼭 같이 꽃 보러 가자.",6500],["",8000]])if(!await line(...a))return;close()}
+const hint=document.createElement("div");hint.id="nm-hint";hint.textContent="화면을 터치하면 다음 장면으로";layer.append(hint);
+async function line(t,ms=3300,img=null,op=.32,cls=""){if(k!==token)return false;if(img!==null)memory(img,op);text.className=cls;text.style.clipPath="";text.style.opacity=1;text.textContent=t;if(cls==="nm-red"){text.innerHTML='나다울 때 아름답다.<br><br><span class="nm-redletter">너</span>다울 때 아름다웠다.'}if(cls==="nm-pair"){text.innerHTML='<span class="nm-redletter">너</span><span>아름</span>'} text.animate([{opacity:0,transform:"translateY(5px)"},{opacity:1,transform:"none"}],{duration:550});await pause(ms);return k===token}
+const seq=[
+["……아름이니?",3400,2,.23],["내 네 이름을 아름이라고 불렀다.",3800],
+["아름답다.\n\n一. 여리고 고운 사람.\n二. 두 팔을 모아 이루는 둘레.\n三. 앎.\n四. 사사로운 것.",6500,-1,.3,"paper"],
+["五.",1800],["나.",2600,null,.3,"nm-name"],["혹은 개인.",2600],
+["아름답다.",3000],["나다울 때 아름답다.",3400],["나다울 때 아름답다.\n\n너다울 때 아름다웠다.",4000,-1,.3,"nm-red"],["너 아름",5000,-1,.3,"nm-pair"],["그래, 아직도 기억이 나질 않느냐.",4500,2,.23],["내 네 이름을 아름이라 불렀거늘.",4200],["네가 무엇이 되기를 바라 이름을 지어 준 것이 아니란다.",4800],["그저 너로 살아가기를 바랐지.",4000],["……아름아.",3000],["네게는 아직 내일이 있지 않으냐.",4500],
+
+["아름",2600,-1,.3,"paper burnpaper"]];
+for(const a of seq)if(!await line(...a))return;
+mode="fire";start=performance.now();await pause(6500);if(k!==token)return;mode="ash";text.style.opacity=0;await pause(1200);if(k!==token)return;
+mode="";if(!await line("그해에도 봄은 왔다.",3000,1,.46))return;
+memory(0,.38);text.className="village";text.style.clipPath="";text.style.opacity=1;text.innerHTML="";
+const voices=[["이장","범아, 내일은 네 몫도 남겨 두마."],["약초꾼","다음에 올 땐 신을 신고 오렴."],["대장장이","내일 오너라. 네게 줄 것이 있으니."],["사내아이","내일은 꽃 보러 가자. 꼭 와야 해!"]];
+for(let i=0;i<voices.length;i++){if(k!==token)return;let v=document.createElement("div");v.className="voice v"+i;v.textContent=voices[i].join("\n");text.append(v);await pause(2600)}
+if(k!==token)return;let center=document.createElement("div");center.className="vcenter";center.textContent="응! 내일도 올게!\n나 기다려야 해!";text.append(center);await pause(3800);if(k!==token)return;
+const tragedy=[
+["그날 저녁.",2000,-1],["마을에서 역적이 나왔다더군.",3200,6,.38],["이장님, 아이들만이라도 보내 주시오.",3400],["범아, 내일은 내려오지 마라.",3400,4,.37],["아니…… 아무것도 아니란다.",3000],["어서 산으로 가거라.",2800],["내일은 꼭……",3000],["",1800,-1],
+["이장님?",2800,5,.42],["나 왔어. 내 몫 남겨 둔다며.",3500],["아저씨, 나 오늘은 신도 신고 왔어.",3500,4,.28],["만들어 준다는 거, 천천히 줘도 돼.",3500],["꽃도 혼자 안 꺾었어.\n같이 보려고.",4000],["……내가 너무 늦었어?",4000],["내일 올게.\n오늘 못 만났으니까 내일 또 올게.",4500],["그렇게 몇 번의 내일이 지나갔다.",4000,-1]];
+mode="ash";for(const a of tragedy)if(!await line(...a))return;
+mode="rain";const ending=[
+["범아. 아가야, 그만 돌아오너라.",3600,7,.35],["산신령, 조금만 더 기다리면 안 돼?",3400],["내가 내일 온다고 했잖아.",3300],["……아가야.\n네가 약속을 어긴 것이 아니란다.",4500],["그럼 왜 아무도 안 와?",4000,-1],["밥 식겠다. 이리 오너라.",3500,3,.40],["한 그릇은 그냥 두면 안 돼?",3500],["혹시 배고파서 돌아올 수도 있잖아.",4200],["산신령\n빗장을 걸지 못했다.",4200],["범\n문이 닫혀 있으면 그냥 갈까 봐.",4500],["언젠가.",3200,7,.28],["언젠가는 내일이 올 게다.",4200],["꽃이 지고, 다시 피어나듯.",4200],["떠난 인연이 있으면 새로이 맺어지는 인연도 있겠지.",4800],["그것이 세상의 이치이니.",4200],["그러니 아가야.",3000],["그때에도 지금처럼 사람을 좋아하거라.",4500],["네가 너인 것을 그만두지는 말거라.",4800],["……응.",2600],["이번에는 꼭 같이 꽃 보러 가자.",5000],["",3500,-1],["그리하여 수많은 계절이 지나고,",4500],["마침내 내일이 왔다.",5500],["SAJANG COMPANY\\n평범한 회사, 조금 특별한 사람들.",6000,-1,.3,"nm-finale"],["",2200,-1]];
+for(const a of ending)if(!await line(...a))return;close()}
 document.querySelector('[data-locked="B1"]')?.addEventListener("click",e=>{if(!night()||seen)return;if(++b>=3){e.preventDefault();e.stopImmediatePropagation();document.querySelector("#sd-pop")?.classList.remove("on");play()}},true);
 })();
-</script><style>#nm-fx{z-index:3}#night-memory button{z-index:5}#nm-text.impact{font-size:clamp(100px,34vw,230px);font-weight:900;color:#eee4d4;animation:nmImpact .65s cubic-bezier(.1,.8,.2,1) both} @keyframes nmImpact{from{transform:scale(2.1);opacity:0}to{transform:scale(1);opacity:1}}#nm-text.burnpaper{min-height:220px;display:grid;place-items:center;font-size:36px;box-shadow:inset 0 -25px 45px #5b291a}#nm-text.village{height:min(70vh,650px);max-width:800px;font-size:clamp(14px,3.6vw,20px);color:#e0c5a0}.voice{position:absolute;width:45%;white-space:pre-line;animation:nmVoice 1.8s both;line-height:1.6}.v0{top:5%;left:0}.v1{top:22%;right:0}.v2{bottom:22%;left:0}.v3{bottom:5%;right:0}.vcenter{position:absolute;top:43%;left:8%;right:8%;font-weight:bold;font-size:clamp(21px,5vw,34px);color:#fff0cf;animation:nmVoice 1s both}@keyframes nmVoice{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}#nm-back{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:#080707}#nm-back img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 2.4s ease,transform 18s ease;filter:saturate(.72);mask-image:radial-gradient(ellipse at center,#000 24%,#000b 49%,transparent 85%)}#nm-text:not(.paper){text-shadow:0 2px 12px #000,0 0 24px #000}#nm-text.village .voice{background:radial-gradient(ellipse,#080707b0,transparent 75%);padding:6px}#nm-text.village .vcenter{text-shadow:0 0 18px #000,0 2px 8px #000} </style></body>
+</script><style>#nm-fx{z-index:3}#night-memory button{z-index:5}#nm-text.impact{font-size:clamp(100px,34vw,230px);font-weight:900;color:#eee4d4;animation:nmImpact .65s cubic-bezier(.1,.8,.2,1) both} @keyframes nmImpact{from{transform:scale(2.1);opacity:0}to{transform:scale(1);opacity:1}}#nm-text.burnpaper{min-height:220px;display:grid;place-items:center;font-size:36px;box-shadow:inset 0 -25px 45px #5b291a}#nm-text.village{height:min(70vh,650px);max-width:800px;font-size:clamp(14px,3.6vw,20px);color:#e0c5a0}.voice{position:absolute;width:45%;white-space:pre-line;animation:nmVoice 1.8s both;line-height:1.6}.v0{top:5%;left:0}.v1{top:22%;right:0}.v2{bottom:22%;left:0}.v3{bottom:5%;right:0}.vcenter{position:absolute;top:43%;left:8%;right:8%;font-weight:bold;font-size:clamp(21px,5vw,34px);color:#fff0cf;animation:nmVoice 1s both}@keyframes nmVoice{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}#nm-back{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:#080707}#nm-back img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 2.4s ease,transform 18s ease;filter:saturate(.72);mask-image:radial-gradient(ellipse at center,#000 24%,#000b 49%,transparent 85%)}#nm-text:not(.paper){text-shadow:0 2px 12px #000,0 0 24px #000}#nm-text.village .voice{background:radial-gradient(ellipse,#080707b0,transparent 75%);padding:6px}#nm-text.village .vcenter{text-shadow:0 0 18px #000,0 2px 8px #000} </style><style>#nm-hint{position:absolute;bottom:22px;left:0;right:0;text-align:center;font:11px sans-serif;color:#777;z-index:4;pointer-events:none}#nm-text.nm-name{font-size:clamp(45px,12vw,90px);letter-spacing:.12em}#nm-text.burnpaper{box-shadow:inset 0 -18px 35px #554030;min-height:180px}#nm-back img{transition:opacity 1.4s ease,transform 18s ease} @media(prefers-reduced-motion:reduce){#nm-back img{transition:none!important}}</style><style>#nm-text .nm-redletter{color:#a64242;animation:nmRed 2s both}@keyframes nmRed{from{color:#d4cfc5}to{color:#a64242}}#nm-text.nm-pair{display:flex;justify-content:center;align-items:center;gap: min(22vw,110px);font-size:clamp(35px,10vw,75px);animation:nmPair 4s ease-in-out forwards}@keyframes nmPair{to{gap:12px}}#nm-text.nm-finale{font-size:clamp(19px,4vw,30px);line-height:2;white-space:pre-line}</style></body>
 </html>
