@@ -338,6 +338,8 @@ header{gap:10px}
 #boss-reward .seal{border:4px double #b94b4b;color:#e27b7b;font-size:28px;font-weight:900;padding:12px;margin:20px 0;transform:rotate(-5deg)}
 #boss-reward button{padding:12px 20px;cursor:pointer}
 
+
+.classified{cursor:default;position:relative} #boss-portrait{position:relative;width:100%;height:132px;display:grid;place-items:center;border:1px dashed #594247;border-radius:8px;background:#141214} #boss-portrait #boss-duck{margin:0;position:relative;z-index:1} #boss-portrait #boss-duck img{animation:none} #boss-away{display:none;position:absolute;inset:0;place-items:center;color:var(--dim);font-size:13px;letter-spacing:2px;pointer-events:none} #boss-away.on{display:grid}
 </style>
 
 <style id="v9-sd">
@@ -446,7 +448,7 @@ header{gap:10px}
 </article>
 </div>
 </section>
-<button aria-label="오리" class="duck-trigger" id="boss-duck"><img alt="오리" src="https://raw.githubusercontent.com/SajangCompany/sajang-company-assets/main/%EC%84%A0%EA%B8%80%EB%9D%BC%EC%8A%A4%EB%A5%BC%20%EC%93%B4%20%ED%94%BD%EC%85%80%20%EC%98%A4%EB%A6%AC.png"/></button>
+
 <!-- 사옥: 엘리베이터 단면 -->
 <section id="building">
 <div class="sec-head reveal"><span class="no">03</span><h2>사옥 안내</h2></div>
@@ -578,18 +580,13 @@ PEOPLE.forEach((p,i)=>{
   el.querySelector(".portrait-expand").addEventListener("click",e=>{e.stopPropagation();openPortrait(PORTRAITS[id],p.n)});
   grid.append(el);
 });
-const boss=document.createElement("button");
+const boss=document.createElement("article");
 boss.className="classified reveal";
-boss.innerHTML=`<span class="stamp">CLASSIFIED</span><h3>보스</h3>
+boss.innerHTML=`<span class="stamp">CLASSIFIED</span><div id="boss-portrait"><span id="boss-away">[자리 비움]</span><button aria-label="오리" class="duck-trigger" id="boss-duck"><img alt="오리" src="https://raw.githubusercontent.com/SajangCompany/sajang-company-assets/main/%EC%84%A0%EA%B8%80%EB%9D%BC%EC%8A%A4%EB%A5%BC%20%EC%93%B4%20%ED%94%BD%EC%85%80%20%EC%98%A4%EB%A6%AC.png"/></button></div><h3>보스</h3>
   <p>신원 및 상세 프로필: 비공개</p>
   <span class="redact" style="width:64%"></span><span class="redact" style="width:42%"></span>
   <p style="font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--faint)">BOSS / DO NOT PRESS</p>`;
-let bossN=0;
-boss.addEventListener("click",()=>{
-  bossN++;
-  toast(["BOSS : 호기심이 많은 친구구나!","BOSS : 또 누르네?","BOSS : 그만 누르라고.","BOSS : 나 진짜 화낸다!"][Math.min(bossN-1,3)]);
-  if(bossN>=5){discover("보스 호출");warningBurst();}
-});
+
 grid.append(boss);
 
 /* 상태바: 시계 · 당직 · 다음 생일 */
@@ -739,7 +736,7 @@ $("#records-btn").addEventListener("click",()=>{const l=$("#record-list");l.hidd
 
 let duckN=0,duckBusy=false,duckAp=false,duckMoving=false,duckFinished=false,duckWarnPending=false;
 const duck=$("#boss-duck"),duckDialog=$("#duck-dialog");
-const home=document.createElement("span");home.style.cssText="display:none";duck.before(home);
+const home=document.createElement("span");home.style.display="none";duck.before(home);const away=$("#boss-away");
 const speech=document.createElement("div");speech.id="boss-speech";speech.hidden=true;document.body.append(speech);
 let speechTimer, warningTimers=[];
 function hideSpeech(){clearTimeout(speechTimer);speech.hidden=true}
@@ -756,7 +753,7 @@ function moveDuck(line){
  hideSpeech();duckMoving=true;
  const r=duck.getBoundingClientRect(),w=document.documentElement.clientWidth,h=innerHeight;
  if(!duck.classList.contains("chasing")){
- home.style.cssText=`display:block;width:${r.width}px;height:${r.height}px;margin:6px 0 0 auto;pointer-events:none`;
+ away.classList.add("on");
  document.body.append(duck);duck.classList.add("chasing");
  duck.style.left=Math.max(8,Math.min(w-112,r.left))+"px";duck.style.top=Math.max(8,Math.min(h-112,r.top))+"px";duck.getBoundingClientRect();
  }
@@ -766,7 +763,7 @@ function moveDuck(line){
  setTimeout(()=>{duckMoving=false;bossSpeech(line)},520);
 }
 function returnDuck(){
- hideSpeech();home.after(duck);home.style.display="none";duck.classList.remove("chasing");duck.style.removeProperty("left");duck.style.removeProperty("top");duckMoving=false;
+ hideSpeech();home.after(duck);away.classList.remove("on");duck.classList.remove("chasing");duck.style.removeProperty("left");duck.style.removeProperty("top");duckMoving=false;
 }
 function rewardDuck(){
  discover("보스가 기억하는 방문자");
@@ -778,7 +775,7 @@ function vanishDuck(){
  const r=duck.getBoundingClientRect();bossSpeech("도장까지 줬잖아!",true);
  const fx=document.createElement("div");fx.className="duck-poof";fx.style.left=(r.left+r.width/2)+"px";fx.style.top=(r.top+r.height/2)+"px";
  for(let i=0;i<9;i++){const p=document.createElement("i");p.style.setProperty("--dx",Math.cos(i*2*Math.PI/9)*55+"px");p.style.setProperty("--dy",Math.sin(i*2*Math.PI/9)*55+"px");fx.append(p)}
- document.body.append(fx);duck.classList.add("poof-out");setTimeout(()=>{duck.style.visibility="hidden";duck.disabled=true;fx.remove()},650);
+ document.body.append(fx);duck.classList.add("poof-out");setTimeout(()=>{duck.style.visibility="hidden";duck.disabled=true;away.classList.add("on");fx.remove()},650);
 }
 duck.addEventListener("click",e=>{
  if(!e.isTrusted)return;
@@ -787,7 +784,7 @@ duck.addEventListener("click",e=>{
  if(duckN===8){duckFinished=true;vanishDuck();return}
  const line=["왜?","너 일 안 해?","아, 그만 좀 눌러!","나 진짜 화낸다!","하지 말랬지!","……너 이름이 뭐야?","그래. 네가 이겼다."][duckN-1];
  if(duckN===7){duckMoving=true;bossSpeech(line);setTimeout(()=>{hideSpeech();rewardDuck()},700);return}
- if(duckN===5){duckWarnPending=true;bossSpeech(line);warningBurst();return}
+ if(duckN===5){discover("보스 호출");duckWarnPending=true;bossSpeech(line);warningBurst();return}
  moveDuck(line);
 });
 addEventListener("resize",()=>{hideSpeech();if(duck.classList.contains("chasing")){duck.style.left=Math.max(8,Math.min(document.documentElement.clientWidth-112,parseFloat(duck.style.left)||8))+"px";duck.style.top=Math.max(8,Math.min(innerHeight-112,parseFloat(duck.style.top)||8))+"px"}});
@@ -804,7 +801,7 @@ function warningBurst(){
  },i*85));
  warningTimers.push(setTimeout(()=>{if(!duckDialog.open)duckDialog.showModal()},2200));
 }
-function clearWarnings(){warningTimers.forEach(clearTimeout);warningTimers=[];bossN=0;$$(".fake-warning").forEach(w=>w.remove());duckBusy=false;duckAp=true;if(duckWarnPending){duckWarnPending=false;returnDuck()}}
+function clearWarnings(){warningTimers.forEach(clearTimeout);warningTimers=[];$$(".fake-warning").forEach(w=>w.remove());duckBusy=false;duckAp=true;if(duckWarnPending){duckWarnPending=false;hideSpeech()}}
 $("#sorry").addEventListener("click",()=>duckDialog.close());
 duckDialog.addEventListener("close",clearWarnings);
 
