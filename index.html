@@ -915,10 +915,14 @@ const stories={
 am:{RF:["옥상 · 이른 아침","범: 산신령, 오늘도 꽃이 피었어!","산신령: 그러하구나. 어제와는 또 다른 꽃이로다.","범: 사원들한테도 보여 줘야겠다.","산신령: 그래. 다녀오너라."],"1F":["안내데스크 · 업무 시작 전","범: 오늘은 몇 명이나 올까?","사슴: 아직 집계되지 않았습니다.","범: 어제 온 사람도 다시 오겠지?","사슴: 예. 오늘도 문은 열려 있습니다."]},
 pm:{RF:["옥상 · 해가 지는 시간","나무꾼: 이쁜이, 아직 안 가?","사슴: 먼저 가십시오.","나무꾼: 그럼 기다리지, 뭐.","사슴: ……마음대로 하십시오."],"1F":["로비 · 퇴근 이후","범: 오늘은 다들 돌아갔네.","산신령: 내일 다시 오겠지.","범: 응. 내일 또 같이 먹어야지.","산신령: 그래. 내일이 있지 않느냐."]},
 night:{RF:["옥상 · 불이 꺼진 뒤","나무꾼: 이상하지. 여긴 처음인데.","사슴: ……","나무꾼: 너랑 이렇게 서 있었던 것 같아.","사슴: 밤바람이 차갑습니다. 들어가죠."],"1F":["안내데스크 · 심야 기록","사냥꾼: 아직 문 안 닫았어?","사슴: 예.","사냥꾼: 누가 오기로 했나?","사슴: ……아닙니다."]}};
-const panel=document.createElement("div");panel.id="sc-shift-story";panel.innerHTML='<button type="button">닫기 ×</button><p></p><small>화면을 터치하면 다음 장면으로</small>';document.body.append(panel);let seq=[],idx=0,timer,overflow="";
-function close(){clearTimeout(timer);panel.classList.remove("on");document.body.style.overflow=overflow}
-function next(){clearTimeout(timer);if(idx>=seq.length){close();return}const p=panel.querySelector("p");p.textContent=seq[idx++];p.animate([{opacity:0},{opacity:1}],{duration:650});timer=setTimeout(next,4200)}
-function open(a){if(panel.classList.contains("on")||document.querySelector("#night-memory.on"))return;overflow=document.body.style.overflow;document.body.style.overflow="hidden";panel.classList.add("on");seq=a;idx=0;next()}
+const panel=document.createElement("div");panel.id="sc-shift-story";panel.innerHTML='<div class="sc-bg"></div><button type="button">닫기 ×</button><div class="sc-content"><div class="sc-heading"></div><div class="sc-cast"></div><div class="sc-bubble"><strong></strong><p></p></div><div class="sc-log"></div></div><small>화면을 터치하면 다음 장면으로</small>';document.body.append(panel);let seq=[],idx=0,timer,overflow="",lastSpeaker="",cast=[],isLog=false;
+const names=["사장","사슴","나무꾼","사냥꾼","산신령","범","선남","해태","삼족오","이무기","봉황","웅남"];
+const floorMap={"가장 먼저 오는 사람":"1F","아침밥":"B1","출근 사유":"1F","귀가":"1F","빈 서류":"3F","기념사진":"2F","오래된 버릇":"4F","낯선 꿈":"1F","보고":"4F","잊는다는 것":"B1"};
+const bg=panel.querySelector(".sc-bg"),stage=panel.querySelector(".sc-cast"),bubble=panel.querySelector(".sc-bubble"),log=panel.querySelector(".sc-log"),heading=panel.querySelector(".sc-heading");
+function close(){clearTimeout(timer);panel.classList.remove("on");document.body.style.overflow=overflow;stage.replaceChildren();bg.style.backgroundImage="";log.replaceChildren()}
+function next(){clearTimeout(timer);if(idx>=seq.length){close();return}let t=seq[idx++];if(isLog){const lines=["금일 출입 기록 조회 중…","미퇴근 인원 확인 중…","0명","[ERROR] 기록 불일치","0명","이곳을 집으로 여기는 자는","퇴근 인원에 포함하지 않습니다.","오늘도 수고하셨습니다.","SAJANG COMPANY"];let n=idx-1;log.querySelector(".sc-clock").textContent=n===0?"23:59:58":n===1?"23:59:59":"00:00:00";if(n<2||n===3){let l=document.createElement("div");l.textContent=lines[n];if(n===3)l.className="sc-error";log.querySelector(".sc-events").append(l)}if(n>=2&&n<=4){let c=log.querySelector(".sc-count");c.textContent=n===3?"—":lines[n];c.classList.toggle("sc-error",n===3);c.animate([{opacity:.2},{opacity:1}],{duration:450})}if(n>=5){let l=document.createElement("div");l.textContent=lines[n];log.querySelector(".sc-end").append(l)}}
+else{let m=t.match(/^([^:]+):\s*(.*)$/);if(m)lastSpeaker=m[1];let speaker=lastSpeaker;let words=m?m[2]:t;stage.querySelectorAll("figure").forEach(f=>f.classList.toggle("speaking",f.dataset.name===speaker));bubble.querySelector("strong").textContent=speaker;bubble.querySelector("p").textContent=words;bubble.animate([{opacity:0,transform:"translateY(5px)"},{opacity:1,transform:"none"}],{duration:420});}timer=setTimeout(next,isLog? (idx>5?4200:2200):4200)}
+function open(a){if(panel.classList.contains("on")||document.querySelector("#night-memory.on"))return;overflow=document.body.style.overflow;document.body.style.overflow="hidden";document.querySelector("#sd-pop")?.classList.remove("on");panel.classList.add("on");isLog=a[0]==="오늘의 출입 기록을 확인합니다.";panel.classList.toggle("log-mode",isLog);panel.dataset.shift=shift();lastSpeaker="";stage.replaceChildren();log.replaceChildren();bg.style.backgroundImage="";if(isLog){heading.textContent="SC / ACCESS LOG";log.innerHTML='<div class="sc-clock"></div><div class="sc-events"></div><div class="sc-count"></div><div class="sc-end"></div>';seq=a;idx=0}else{heading.textContent=a[0];seq=a.slice(1);idx=0;let f=floorMap[a[0]]||(a[0].includes("옥상")?"RF":"1F");let floor=[...document.querySelectorAll(".floor")].find(el=>el.querySelector("b")?.textContent.trim()===f);let src=floor?.querySelector("img")?.src;if(src)bg.style.backgroundImage=`url("${src}")`;cast=[...new Set(seq.map(t=>t.match(/^([^:]+):/)?.[1]).filter(Boolean))];for(const name of cast){let fig=document.createElement("figure");fig.dataset.name=name;let im=document.createElement("img");im.alt=name;let i=names.indexOf(name);let url=i>=0?SD_IMAGES[String(i+1).padStart(2,"0")]:document.querySelector("#boss-duck img")?.src;if(url)im.src=url;im.onerror=()=>{im.hidden=true};let cap=document.createElement("figcaption");cap.textContent=name;fig.append(im,cap);stage.append(fig)}}next()}
 panel.onclick=e=>{if(e.target.closest("button"))close();else next()};addEventListener("keydown",e=>{if(!panel.classList.contains("on"))return;if(e.key==="Escape")close();else if(e.key==="Enter"||e.key===" "){e.preventDefault();next()}});
 const counts={};document.querySelectorAll(".floor").forEach(el=>{let f=el.querySelector("b")?.textContent.trim();if(!f)return;el.addEventListener("click",e=>{let sh=shift(),d=data[sh]?.[f];if(!d||e.target.closest("a,button")||document.querySelector("#night-memory.on"))return;let key=sh+f,n=counts[key]=(counts[key]||0)+1;if(n===4&&stories[sh]?.[f]){document.querySelector("#sd-pop")?.classList.remove("on");discover("시간대 기록 · "+key);open(stories[sh][f])}else if(n===2){showSD(...d);discover("시간대 대화 · "+key)}})});
 const morning=["오늘 일정은 확인했어?","출근하셨습니까. 좋은 하루 되십시오.","아침부터 청소라니. 부지런하네.","출입증 확인할게.","먼지를 묻히고 들어오지 말거라.","좋은 아침! 오늘도 같이 놀자.","아침은 챙겨 먹었어?","지각 여부는 기록을 확인하면 됩니다.","오늘 일정은 아직 공개 안 됐어.","새 기록을 시작하지요.","오늘도 재미있는 거 만들어 보자!","사장님은 아침에도 멋있어!"];
@@ -932,5 +936,31 @@ document.querySelectorAll(".person-name").forEach(el=>el.addEventListener("click
 let midnightSeen=false;
 document.querySelector(".status-bar")?.addEventListener("click",()=>{const t=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());if(midnightSeen||!["23:59","00:00","00:01"].includes(t)||panel.classList.contains("on")||document.querySelector("#night-memory.on"))return;midnightSeen=true;open(["오늘의 출입 기록을 확인합니다.","미퇴근 인원 확인 중……","0명","기록을 정정합니다.","0명","이곳을 집으로 여기는 자는","퇴근 인원에 포함하지 않습니다.","오늘도 수고하셨습니다.","SAJANG COMPANY"]);discover("숨은 이야기 · 자정의 출입 기록")});
 })();
-</script></body>
+</script><style>
+#sc-shift-story{padding:18px;isolation:isolate;overflow:hidden;font-family:inherit}
+#sc-shift-story .sc-bg{position:absolute;inset:0;z-index:-1;background-position:center;background-size:cover;opacity:.28;filter:saturate(.65);pointer-events:none}
+#sc-shift-story[data-shift="night"] .sc-bg{opacity:.12;filter:saturate(.35)}
+#sc-shift-story[data-shift="am"] .sc-bg{opacity:.38}
+#sc-shift-story .sc-content{width:min(100%,650px);max-height:78vh;display:flex;flex-direction:column;gap:14px}
+#sc-shift-story .sc-heading{font:12px sans-serif;letter-spacing:.12em;color:#c8c3ba}
+#sc-shift-story .sc-cast{display:flex;justify-content:center;align-items:end;gap:12px;min-height:0}
+#sc-shift-story figure{margin:0;flex:0 1 45%;min-width:0;opacity:.42;transform:translateY(5px);transition:opacity .4s,transform .4s;filter:brightness(.75)}
+#sc-shift-story figure.speaking{opacity:1;transform:translateY(-5px);filter:none}
+#sc-shift-story figure img{width:100%;height:min(29vh,220px);object-fit:contain;filter:drop-shadow(0 2px 5px #000)}
+#sc-shift-story figcaption{font-size:12px;margin-top:4px}
+#sc-shift-story .sc-bubble{background:#eee8dc;color:#26231f;border-radius:14px;padding:15px 18px;min-height:92px;box-shadow:0 5px 22px #0006;text-align:left}
+#sc-shift-story .sc-bubble strong{font-size:12px;color:#675d52}
+#sc-shift-story .sc-bubble p{margin:6px 0 0;font-size:clamp(17px,4.5vw,23px);line-height:1.55}
+#sc-shift-story .sc-log{display:none}
+#sc-shift-story.log-mode .sc-cast,#sc-shift-story.log-mode .sc-bubble{display:none}
+#sc-shift-story.log-mode .sc-log{display:block;text-align:left;font:13px/1.8 monospace;color:#a0ada3}
+#sc-shift-story .sc-clock{text-align:right;border-bottom:1px solid #303a33;padding-bottom:10px}
+#sc-shift-story .sc-events{min-height:75px;padding-top:10px}
+#sc-shift-story .sc-count{text-align:center;font-size:48px;color:#ddd;min-height:65px}
+#sc-shift-story .sc-error{color:#b75b5b}
+#sc-shift-story .sc-end{text-align:center;color:#ccc;margin-top:12px}
+#sc-shift-story .sc-end div{animation:scAppear .7s both}
+@keyframes scAppear{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#sc-shift-story figure,#sc-shift-story .sc-end div{transition:none;animation:none}}
+</style></body>
 </html>
