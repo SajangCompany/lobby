@@ -536,11 +536,11 @@ const PEOPLE=[
  {n:"사냥꾼",dept:"보안실장",birth:"11-11",h:"192cm",tie:"#a83a34",line:"“거기까지.”"},
  {n:"산신령",dept:"시설관리부장",birth:"12-11",h:"178cm",tie:"#c9cbd0",line:"“쯧, 이리 지저분해서야.”"},
  {n:"범",dept:"시설관리부",birth:"07-29",h:"190cm",tie:"#d99a2b",line:"“오! 이거 나 주는 거야?”"},
- {n:"선남",dept:"복지관리부장",birth:"07-07",h:"183cm",tie:"#8a8f98",line:"“잠시 쉬었다 가는 건 어떻습니까?”"},
+ {n:"선남",dept:"복지관리부장",birth:"07-07",h:"183cm",tie:"#8a8f98",line:"“너무 오래 일하는 거 아니야? 잠깐 쉬었다 가.”"},
  {n:"해태",dept:"전략기획부장",birth:"04-20",h:"188cm",tie:"#2456c8",line:"“규정은 숙지하셨습니까?”"},
  {n:"삼족오",dept:"특수사업부장",birth:"06-21",h:"187cm",tie:"#8e2434",line:"“……못 본 걸로 하지.”"},
  {n:"이무기",dept:"기록관리부장",birth:"02-02",h:"193cm",tie:"#1f6f5f",line:"“열람 권한이 없으실 텐데요.”"},
- {n:"봉황",dept:"크리에이터부장",birth:"12-31",h:"184cm",tie:"#6b2d7b",line:"“이왕 오셨으니 한 곡 듣고 가시죠.”"},
+ {n:"봉황",dept:"크리에이터부장",birth:"12-31",h:"184cm",tie:"#6b2d7b",line:"“이왕 왔으니 노래 한 곡 듣고 가.”"},
  {n:"웅남",dept:"사장 애인",birth:"03-23",h:"189cm",tie:"#5b84a8",line:"“사장님 보러 왔어?”"}
 ];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -686,6 +686,10 @@ pop.querySelector("img").addEventListener("click",()=>{
   if(popCur===4)showSD(4,MOUNTAIN[Math.min(++mIdx,3)]);
   else if(popCur===2)showSD(4,"환경미화부라는 이름이 아깝구나.");
   else if(popCur===11)showSD(0);
+  else if(popCur===1)showSD(1,"추가 용건이 있으십니까?");
+  else if(popCur===6)showSD(6,"괜찮아. 조금 쉬어도 돼.");
+  else if(popCur===7)showSD(7,"같은 행동을 반복한다고 결과가 달라지지는 않습니다.");
+  else if(popCur===10)showSD(10,"뭐야, 앙코르라도 원하는 거야?");
   else showSD(popCur,"……"+PEOPLE[popCur].line.replace(/[“”]/g,""));
 });
 /* 자동 등장: 사슴(1.8초), 선남(2분) */
@@ -790,13 +794,13 @@ duckDialog.addEventListener("close",clearWarnings);
 /* ── 신규 이스터에그 (v6 세계관 확장) ── */
 /* 1) 엘리베이터: 허용 층은 문이 열리고, 제한 층은 제지당함. B1→4F→B1 순서면 보스 등장 */
 /* 2) 방문자 사원증 카드 클릭 */
-const ID_LINES=[[1,"외부 방문자께서는 사옥에 출입하실 수 없습니다."],[3,"예비사원은 1층 로비까지. 감시는 제가 합니다."],[7,"정식 사원 확인. 권한 범위 내에서 자유롭게 이용하십시오."]];
+const ID_LINES=[[1,"외부 방문자께서는 사옥에 출입하실 수 없습니다."],[3,"예비사원은 1층 로비까지. 감시는 제가 합니다."],[7,"정식 사원이시군요. 권한에는 그에 따른 책임도 있다는 점, 잊지 마십시오."]];
 $$(".id-card").forEach((c,i)=>c.addEventListener("click",()=>showSD(ID_LINES[i][0],ID_LINES[i][1])));
 /* 3) 인물 카드 12장 전부 뒤집으면 봉황 축하 */
 const flippedSet=new Set();
 $$(".person").forEach((c,i)=>c.addEventListener("click",()=>{
   flippedSet.add(i);
-  if(flippedSet.size===12&&!found.includes("전원 확인")){setTimeout(()=>{showSD(10,"전원 확인 완료! 이왕 오셨으니 한 곡 듣고 가시죠.");hearts()},700);discover("전원 확인");}
+  if(flippedSet.size===12&&!found.includes("전원 확인")){setTimeout(()=>{showSD(10,"오, 전부 만나 봤네? 기념으로 한 곡 듣고 가.");hearts()},700);discover("전원 확인");}
 }));
 /* 4) 야간 시간대(22~05시 KST): 야간 근무 모드 */
 (function(){
