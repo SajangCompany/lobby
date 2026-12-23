@@ -307,6 +307,37 @@ body.night .hero::before{background:linear-gradient(90deg,rgba(6,6,10,.94),rgba(
 #duck-dialog::backdrop{background:rgba(0,0,0,.18)}
 #duck-dialog #sorry{white-space:normal;line-height:1.5}
 @media(prefers-reduced-motion:reduce){.fake-warning{animation:none}}
+
+/* V10: prevent offscreen approval stamp and animation overflow from widening mobile viewport */
+html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+header,.hero,.ticker,main,footer,section{min-width:0;max-width:100%}
+.approval{overflow:hidden;isolation:isolate}
+#seal:not(.on){visibility:hidden;transform:rotate(-12deg) scale(1)}
+#seal.on{visibility:visible}
+.ticker{contain:inline-size;overflow:hidden}
+.people,.id-grid,.floor,.timeline a{min-width:0}
+.people>* ,.id-grid>* ,.floor>* ,.timeline a>*{min-width:0}
+@media(max-width:760px){
+.people{grid-template-columns:repeat(2,minmax(0,1fr))}
+.id-grid{grid-template-columns:minmax(0,1fr)}
+.floor{grid-template-columns:56px minmax(0,1fr)}
+header{gap:10px}
+.brand{min-width:0;font-size:clamp(12px,4vw,16px);letter-spacing:1px}
+#menu-toggle{flex-shrink:0}
+#sd-pop{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));width:auto;max-width:none;gap:8px}
+#sd-pop img{width:clamp(96px,34vw,145px);max-width:40%;min-width:0}
+#sd-pop .speech{min-width:0}
+}
+
+#boss-duck.chasing{position:fixed;z-index:9900;margin:0;width:104px;height:104px;transition:left .48s ease-in-out,top .48s ease-in-out,opacity .3s;touch-action:manipulation}
+#boss-duck.chasing img{max-width:100%;max-height:100%}
+#boss-speech{position:fixed;z-index:9901;background:#fff9ef;color:#171717;border:2px solid #a34c4c;border-radius:14px;padding:12px 16px;font-size:17px;font-weight:700;line-height:1.45;max-width:min(230px,calc(100vw - 32px));box-shadow:0 5px 24px #0008;pointer-events:none;box-sizing:border-box}
+#boss-speech small{display:block;color:#963e43;font-size:11px;letter-spacing:2px;margin-bottom:4px}
+#boss-reward{position:fixed;inset:0;margin:auto;width:min(340px,calc(100vw - 32px));max-height:85vh;overflow:auto;background:#18181a;color:#eee;border:1px solid #777;padding:24px;text-align:center;box-sizing:border-box}
+#boss-reward::backdrop{background:#0009}
+#boss-reward .seal{border:4px double #b94b4b;color:#e27b7b;font-size:28px;font-weight:900;padding:12px;margin:20px 0;transform:rotate(-5deg)}
+#boss-reward button{padding:12px 20px;cursor:pointer}
+
 </style>
 
 <style id="v9-sd">
@@ -670,19 +701,49 @@ $$("[data-egg]").forEach(el=>{
 });
 /* 비공식 활동 기록 토글 */
 $("#records-btn").addEventListener("click",()=>{const l=$("#record-list");l.hidden=!l.hidden});
-/* 보스 오리 추격전 */
-let duckN=0,duckAp=false,duckBusy=false,duckEscaped=false;
+
+/* 보스 오리 추격전 V11 */
+let duckN=0,duckBusy=false,duckAp=false,duckMoving=false,duckFinished=false,duckWarnPending=false;
 const duck=$("#boss-duck"),duckDialog=$("#duck-dialog");
+const speech=document.createElement("div");speech.id="boss-speech";speech.hidden=true;document.body.append(speech);
+let speechTimer;
+function bossSpeech(line,center=false){
+ clearTimeout(speechTimer);speech.replaceChildren();
+ const label=document.createElement("small");label.textContent="BOSS";speech.append(label,document.createTextNode(line));
+ speech.hidden=false;
+ const w=document.documentElement.clientWidth,h=window.innerHeight,r=duck.getBoundingClientRect();
+ const bw=speech.offsetWidth,bh=speech.offsetHeight;
+ let x=center?(w-bw)/2:(r.left>w/2?r.left-bw-10:r.right+10);
+ let y=center?(h-bh)/2:r.top+(r.height-bh)/2;
+ speech.style.left=Math.max(12,Math.min(w-bw-12,x))+"px";
+ speech.style.top=Math.max(12,Math.min(h-bh-12,y))+"px";
+ speechTimer=setTimeout(()=>speech.hidden=true,4200);
+}
+function moveDuck(line){
+ const r=duck.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight;
+ duckMoving=true;document.body.append(duck);duck.classList.add("chasing");
+ duck.style.left=Math.max(12,Math.min(w-116,r.left))+"px";duck.style.top=Math.max(12,Math.min(h-116,r.top))+"px";
+ duck.getBoundingClientRect();
+ requestAnimationFrame(()=>{duck.style.left=(r.left>w/2?12:Math.max(12,w-116))+"px";duck.style.top=Math.max(12,Math.min(h-130,h*(duckN%2?.30:.68)))+"px";});
+ setTimeout(()=>{duckMoving=false;bossSpeech(line,true)},520);
+}
+function rewardDuck(){
+ discover("보스가 기억하는 방문자");
+ const d=document.createElement("dialog");d.id="boss-reward";
+ d.innerHTML='<small>CONFIDENTIAL / SC-BOSS-005</small><h2>특별 인사 기록</h2><p>해당 방문자의 끈질김을 인정함.<br>단, 업무 능력과는 무관함.</p><div class="seal">요주의 인물<br><small style="font-size:12px">BOSS APPROVED</small></div><p>본 기록은 사옥 출입 권한을 부여하지 않습니다.</p><button>기록 확인</button>';
+ document.body.append(d);d.querySelector("button").onclick=()=>d.close();d.addEventListener("close",()=>d.remove());d.showModal();
+}
 duck.addEventListener("click",()=>{
-  if(duckBusy)return;
-  if(duckEscaped){discover("오리 추격전");warningBurst();return}
-  if(duckAp){duckEscaped=true;toast("BOSS : 안 누른다며!");duck.classList.add("escape");
-    setTimeout(()=>{document.querySelector("#media").append(duck);duck.classList.remove("escape")},650);
-    discover("약속 위반");return}
-  duckN++;discover("호기심이 많은 친구");
-  if(duckN<5){toast("BOSS : "+["호기심이 많은 친구구나!","또 누르네?","그거 내 오리야.","그만 누르라고."][duckN-1]);return}
-  warningBurst();
+ if(duckBusy||duckMoving||duckFinished)return;
+ duckN++;discover("호기심이 많은 친구");
+ if(duckN===6){duckFinished=true;bossSpeech("도장까지 줬잖아!",true);duck.style.opacity="0";duck.style.transform="translateX(-110vw)";setTimeout(()=>duck.hidden=true,550);return}
+ const line=["잡지 마!","너 일 안 해?","아, 진짜 끈질기네!","……너 이름이 뭐야?","그래. 네가 이겼다."][duckN-1];
+ bossSpeech(line);
+ if(duckN===5){setTimeout(rewardDuck,700);return}
+ if(duckN===3){duckWarnPending=true;duckMoving=true;setTimeout(()=>{duckMoving=false;warningBurst()},650);return}
+ setTimeout(()=>moveDuck(line),650);duckMoving=true;
 });
+addEventListener("resize",()=>{if(duck.classList.contains("chasing")){duck.style.left=Math.max(12,Math.min(document.documentElement.clientWidth-116,parseFloat(duck.style.left)||12))+"px";duck.style.top=Math.max(12,Math.min(innerHeight-116,parseFloat(duck.style.top)||12))+"px"}});
 let warningTimers=[];
 function warningBurst(){
  if(duckBusy)return;
@@ -697,8 +758,8 @@ function warningBurst(){
  },i*115));
  warningTimers.push(setTimeout(()=>{if(!duckDialog.open)duckDialog.showModal()},2300));
 }
-function clearWarnings(){warningTimers.forEach(clearTimeout);warningTimers=[];bossN=0;$$(".fake-warning").forEach(w=>w.remove());duckBusy=false;duckAp=true}
-$("#sorry").addEventListener("click",()=>{duckDialog.close();clearWarnings();toast("BOSS : 그래. 얌전히 구경하다 가.")});
+function clearWarnings(){warningTimers.forEach(clearTimeout);warningTimers=[];bossN=0;$$(".fake-warning").forEach(w=>w.remove());duckBusy=false;duckAp=true;if(duckWarnPending){duckWarnPending=false;moveDuck("아, 진짜 끈질기네!")}}
+$("#sorry").addEventListener("click",()=>{duckDialog.close();clearWarnings()});
 duckDialog.addEventListener("close",clearWarnings);
 
 /* ── 신규 이스터에그 (v6 세계관 확장) ── */
