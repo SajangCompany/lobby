@@ -366,6 +366,10 @@ header{gap:10px}
 .fake-warning{box-sizing:border-box;max-width:calc(100vw - 8px);overflow-wrap:anywhere}
 @media(max-width:480px){.fake-warning{padding:8px}.fake-warning strong{font-size:18px}.fake-warning small{font-size:8px;letter-spacing:.5px}}
 @media(prefers-reduced-motion:reduce){.duck-poof i,#boss-duck.poof-out,#boss-reward .seal{animation:none}}
+</style><style id="v15-updates">
+.toast{box-sizing:border-box;width:min(520px,calc(100% - 24px));padding:16px 44px 18px 17px;background:#25272c;color:#fff;border:1px solid #777;border-left:4px solid #b9a48c;border-radius:12px;box-shadow:0 12px 35px #000b;font-size:17px;line-height:1.55;pointer-events:none;overflow:hidden}
+.toast.show{pointer-events:auto}.toast small{display:block;color:#e1c9aa;font-size:11px;letter-spacing:1.5px;margin-bottom:5px}.toast-message{font-weight:650}.toast button{position:absolute;right:9px;top:8px;width:32px;height:32px;border:0;background:transparent;color:white;font-size:24px;cursor:pointer}.toast-progress{position:absolute;bottom:0;left:0;height:3px;background:#d1b99a;width:100%;transform-origin:left;animation:toastCountdown 5.5s linear forwards}@keyframes toastCountdown{to{transform:scaleX(0)}}
+#seal.on{animation:sealImpact .35s ease-out both}#seal.giant{width:min(88%,440px);height:78%;right:6%;top:5%;z-index:2}#approval-msg,#approve{position:relative;z-index:3}#approval-msg{background:#e8e4d8e8;padding:5px 0}.stamp-shake{animation:stampShake .35s ease-out}@keyframes sealImpact{from{opacity:0;transform:rotate(-12deg) scale(1.7)}to{opacity:.92;transform:rotate(-12deg) scale(1)}}@keyframes stampShake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}@media(prefers-reduced-motion:reduce){#seal.on,.stamp-shake,.toast-progress{animation:none}}
 </style></head>
 <body>
 <div class="progress" id="progress"></div>
@@ -463,12 +467,12 @@ header{gap:10px}
 <p class="copy reveal">외부 공개용 인물 소개입니다. 사진을 누르면 확대되며, 이름을 누르면 특별한 반응을 확인할 수 있습니다.</p>
 <div class="people" id="people-grid"></div>
 <p class="hint reveal">※ 신장은 뿔·귀를 제외한 수치입니다. 사슴의 뿔은 본인 주장 기준입니다.</p>
-<div aria-label="보스 결재 요청서" class="approval reveal">
+<div aria-label="사내 결재 요청서" class="approval reveal">
 <div class="doc-no">결재 요청서 / SC-000 · 결재 대기 중</div>
 <h3>열람 권한 상향 요청</h3>
 <span class="redact" style="width:72%"></span>
 <span class="redact" style="width:54%"></span>
-<p id="approval-msg">결재권자: BOSS. 반려 사유는 공개되지 않습니다.</p>
+<p id="approval-msg">결재권자: 미정. 반려 사유는 공개되지 않습니다.</p>
 <div id="seal"><img alt="보스 승인 인장" src="https://raw.githubusercontent.com/SajangCompany/sajang-company-assets/main/%EB%B3%B4%EC%8A%A4%20%EC%A0%84%EC%9A%A9%20%EC%9D%B8%EC%9E%A5.png" style="width:100%;height:100%;object-fit:contain"/></div>
 <button id="approve">결재 요청</button>
 </div>
@@ -583,8 +587,8 @@ boss.innerHTML=`<span class="stamp">CLASSIFIED</span><h3>보스</h3>
 let bossN=0;
 boss.addEventListener("click",()=>{
   bossN++;
-  toast(["BOSS : 호기심이 많은 친구구나!","BOSS : 또 누르네?","BOSS : 그만 누르라고.","BOSS : 너 진짜 끈질기다."][Math.min(bossN-1,3)]);
-  if(bossN>=4){discover("보스 호출");warningBurst();}
+  toast(["BOSS : 호기심이 많은 친구구나!","BOSS : 또 누르네?","BOSS : 그만 누르라고.","BOSS : 나 진짜 화낸다!"][Math.min(bossN-1,3)]);
+  if(bossN>=5){discover("보스 호출");warningBurst();}
 });
 grid.append(boss);
 
@@ -625,17 +629,17 @@ renderRecords();
 /* 토스트 */
 let toastTimer;
 function toast(msg){
-  if(typeof pop!=="undefined"){pop.classList.remove("on");clearTimeout(popTimer)}
-  const t=$("#toast"); t.innerHTML="<small>INTERNAL MESSAGE</small>";t.append(document.createTextNode(msg));
-  t.classList.add("show"); clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove("show"),3600);
+ const t=$("#toast");t.innerHTML='<small>INTERNAL MESSAGE</small><button type="button" aria-label="알림 닫기">×</button><div class="toast-message"></div><div class="toast-progress"></div>';
+ t.querySelector(".toast-message").textContent=msg;
+ t.querySelector("button").onclick=()=>{clearTimeout(toastTimer);t.classList.remove("show")};
+ t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),5500);
 }
 
 /* 잠긴 층 */
 let f4=0;
 $$("[data-locked]").forEach(el=>{
   const run=()=>{
-    if(el.dataset.locked==="4F"){f4++;toast(f4<3?"사슴 : 출입이 제한되어 있습니다.":"사냥꾼 : 거기까지.");if(f4>=3)showSD(3,"거기까지.");if(f4===3)discover("4F 접근 시도");if(f4===5){toast("BOSS : 얘들아! 4층은 간부만 출입할 수 있어! ");discover("보안 감시 대상");}}
+    if(el.dataset.locked==="4F"){f4++;if(f4<3)toast("사슴 : 출입이 제한되어 있습니다.");else if(f4!==5)showSD(3,"거기까지.");if(f4===3)discover("4F 접근 시도");if(f4===5){toast("BOSS : 얘들아! 4층은 간부만 출입할 수 있어! ");discover("보안 감시 대상");}}
     else{showSD(4,"청소 중이니 돌아가거라.");discover("B1 접근 시도");}
   };
   el.addEventListener("click",e=>{if(!e.target.closest(".floor-image"))run()});
@@ -643,12 +647,24 @@ $$("[data-locked]").forEach(el=>{
 });
 
 /* 결재 */
+const APPROVERS=[
+ ["보스","보스 전용 인장.png","그래, 해줄게!"],
+ ["사장","사장싸인.png","됐지? 다음."],
+ ["나무꾼","나무꾼 서명.png","이 정도면 잘 보이겠지?"],
+ ["사냥꾼","사냥꾼_서명_투명.png","확인했다. 가져가."],
+ ["사슴","사슴 서명.png","결재가 완료되었습니다."]
+];
 let a=0;
 $("#approve").addEventListener("click",()=>{
-  a++;
-  $("#approval-msg").textContent=["","BOSS : 안 돼.","BOSS : 또 올렸어?","BOSS : 어휴, 알았어! 그래, 승인!"][a];
-  if(a===3){$("#seal").classList.add("on");$("#approve").textContent="최종 승인 완료";$("#approve").disabled=true;discover("끈질긴 사원");}
-  else $("#approve").textContent="재결재 요청";
+ const seal=$("#seal"),doc=seal.closest(".approval"),btn=$("#approve"),msg=$("#approval-msg");
+ if(a===3){a=0;seal.classList.remove("on","giant");msg.textContent="결재권자: 미정. 반려 사유는 공개되지 않습니다.";btn.textContent="결재 요청";return;}
+ a++;
+ if(a<3){msg.textContent=a===1?"결재 반려. 재요청 가능합니다.":"결재 대기 중. 다시 요청하십시오.";btn.textContent="재결재 요청";return;}
+ const [name,file,line]=APPROVERS[Math.floor(Math.random()*APPROVERS.length)];
+ const img=seal.querySelector("img");img.src="https://raw.githubusercontent.com/SajangCompany/sajang-company-assets/main/"+encodeURIComponent(file);img.alt=name+" 결재 서명";
+ msg.textContent=name+" : "+line;seal.classList.toggle("giant",name==="나무꾼");seal.classList.add("on");
+ if(name==="나무꾼"){doc.classList.remove("stamp-shake");void doc.offsetWidth;doc.classList.add("stamp-shake");}
+ btn.textContent="새 결재 요청";discover("끈질긴 사원");
 });
 
 /* SD 팝업: 카드 클릭 시에만, 자동 등장은 스크롤 후 1회 */
@@ -729,7 +745,7 @@ let speechTimer, warningTimers=[];
 function hideSpeech(){clearTimeout(speechTimer);speech.hidden=true}
 function bossSpeech(line,center=false){
  hideSpeech();speech.replaceChildren();
- const label=document.createElement("small");label.textContent="BOSS";speech.append(label,document.createTextNode(line));speech.hidden=false;
+ const label=document.createElement("small");label.textContent="BOSS";speech.append(label,document.createTextNode(line));speech.hidden=false;speech.style.outline=line==="나 진짜 화낸다!"?"2px solid #b94b4b":"";
  const w=document.documentElement.clientWidth,h=innerHeight,r=duck.getBoundingClientRect(),bw=speech.offsetWidth,bh=speech.offsetHeight;
  let x=center?(w-bw)/2:(r.left>w/2?r.left-bw-10:r.right+10),y=center?(h-bh)/2:r.top+(r.height-bh)/2;
  if(!center&&(x<8||x+bw>w-8)){x=r.left+(r.width-bw)/2;y=r.top-bh-10;if(y<8)y=r.bottom+10}
@@ -764,13 +780,14 @@ function vanishDuck(){
  for(let i=0;i<9;i++){const p=document.createElement("i");p.style.setProperty("--dx",Math.cos(i*2*Math.PI/9)*55+"px");p.style.setProperty("--dy",Math.sin(i*2*Math.PI/9)*55+"px");fx.append(p)}
  document.body.append(fx);duck.classList.add("poof-out");setTimeout(()=>{duck.style.visibility="hidden";duck.disabled=true;fx.remove()},650);
 }
-duck.addEventListener("click",()=>{
+duck.addEventListener("click",e=>{
+ if(!e.isTrusted)return;
  if(duckBusy||duckMoving||duckFinished)return;
  duckN++;discover("호기심이 많은 친구");
- if(duckN===6){duckFinished=true;vanishDuck();return}
- const line=["잡지 마!","너 일 안 해?","아, 진짜 끈질기네!","……너 이름이 뭐야?","그래. 네가 이겼다."][duckN-1];
- if(duckN===5){duckMoving=true;bossSpeech(line);setTimeout(()=>{hideSpeech();rewardDuck()},700);return}
- if(duckN===3){duckWarnPending=true;hideSpeech();warningBurst();return}
+ if(duckN===8){duckFinished=true;vanishDuck();return}
+ const line=["왜?","너 일 안 해?","아, 그만 좀 눌러!","나 진짜 화낸다!","하지 말랬지!","……너 이름이 뭐야?","그래. 네가 이겼다."][duckN-1];
+ if(duckN===7){duckMoving=true;bossSpeech(line);setTimeout(()=>{hideSpeech();rewardDuck()},700);return}
+ if(duckN===5){duckWarnPending=true;bossSpeech(line);warningBurst();return}
  moveDuck(line);
 });
 addEventListener("resize",()=>{hideSpeech();if(duck.classList.contains("chasing")){duck.style.left=Math.max(8,Math.min(document.documentElement.clientWidth-112,parseFloat(duck.style.left)||8))+"px";duck.style.top=Math.max(8,Math.min(innerHeight-112,parseFloat(duck.style.top)||8))+"px"}});
@@ -787,7 +804,7 @@ function warningBurst(){
  },i*85));
  warningTimers.push(setTimeout(()=>{if(!duckDialog.open)duckDialog.showModal()},2200));
 }
-function clearWarnings(){warningTimers.forEach(clearTimeout);warningTimers=[];bossN=0;$$(".fake-warning").forEach(w=>w.remove());duckBusy=false;duckAp=true;if(duckWarnPending){duckWarnPending=false;moveDuck("아, 진짜 끈질기네!")}}
+function clearWarnings(){warningTimers.forEach(clearTimeout);warningTimers=[];bossN=0;$$(".fake-warning").forEach(w=>w.remove());duckBusy=false;duckAp=true;if(duckWarnPending){duckWarnPending=false;returnDuck()}}
 $("#sorry").addEventListener("click",()=>duckDialog.close());
 duckDialog.addEventListener("close",clearWarnings);
 
